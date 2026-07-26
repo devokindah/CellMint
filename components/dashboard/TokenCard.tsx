@@ -2,9 +2,9 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { ExternalLink, Eye, Settings2 } from 'lucide-react';
+import { Activity, Eye, Settings2 } from 'lucide-react';
 import { Token } from '@/types';
-import { formatDate, formatAddress, generateGradientFromSymbol } from '@/lib/utils';
+import { formatDate, formatSupply, generateGradientFromSymbol } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 
 interface TokenCardProps {
@@ -66,7 +66,7 @@ export default function TokenCard({ token, index = 0 }: TokenCardProps) {
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div>
           <p className="text-xs text-white/30 mb-1">Total Supply</p>
-          <p className="text-sm font-medium text-white">{Number(token.totalSupply).toLocaleString()}</p>
+          <p className="text-sm font-medium text-white">{formatSupply(token.totalSupply, token.decimals)}</p>
         </div>
         <div>
           <p className="text-xs text-white/30 mb-1">Decimals</p>
@@ -94,17 +94,13 @@ export default function TokenCard({ token, index = 0 }: TokenCardProps) {
           <Settings2 size={13} />
           Manage
         </Link>
-        {token.txHash && (
-          <a
-            href={`https://testnet.explorer.nervos.org/transaction/${token.txHash}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors flex-1 justify-center"
-          >
-            <ExternalLink size={13} />
-            Explorer
-          </a>
-        )}
+        <Link
+          href={`/dashboard/tokens/${token.id}?tab=activity`}
+          className="flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors flex-1 justify-center"
+        >
+          <Activity size={13} />
+          Activity
+        </Link>
       </div>
     </motion.div>
   );

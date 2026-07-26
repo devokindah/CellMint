@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, Search } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import WalletButton from '@/components/shared/WalletButton';
 import NetworkBadge from '@/components/shared/NetworkBadge';

@@ -22,7 +22,7 @@ export default function SettingsPage() {
       <div className="rounded-2xl border border-white/10 bg-white/5 p-6 space-y-6">
         <h3 className="text-lg font-semibold text-white">Network</h3>
         <p className="text-sm text-white/50">
-          Select the CKB network for token deployment and transactions.
+          Select the local CKB network profile used for address format, fees, and xUDT receipts.
         </p>
         <div className="flex gap-3">
           {networks.map((n) => (
@@ -54,7 +54,7 @@ export default function SettingsPage() {
           </div>
           <div className="flex justify-between">
             <span className="text-white/50">SDK</span>
-            <span className="text-white/70">Mock (pending @ckb-lumos/lumos)</span>
+            <span className="text-white/70">Local xUDT simulator</span>
           </div>
         </div>
       </div>

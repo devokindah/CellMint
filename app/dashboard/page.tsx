@@ -4,15 +4,15 @@ import { Coins, Activity, TrendingUp, Zap } from 'lucide-react';
 import StatsCard from '@/components/dashboard/StatsCard';
 import TokenCard from '@/components/dashboard/TokenCard';
 import { useTokenStore } from '@/lib/store/tokenStore';
+import { useWalletStore } from '@/lib/store/walletStore';
+import { formatSupply } from '@/lib/utils';
 
 export default function DashboardPage() {
   const { tokens } = useTokenStore();
+  const { network } = useWalletStore();
 
   const activeTokens = tokens.filter((t) => t.status === 'active').length;
-  const totalSupply = tokens.reduce(
-    (sum, t) => sum + Number(t.totalSupply),
-    0
-  );
+  const totalRawSupply = tokens.reduce((sum, token) => sum + BigInt(token.totalSupply), 0n).toString();
 
   return (
     <div className="space-y-8">
@@ -34,16 +34,16 @@ export default function DashboardPage() {
         />
         <StatsCard
           title="Total Supply"
-          value={totalSupply.toLocaleString()}
-          subtitle="across all tokens"
+          value={formatSupply(totalRawSupply, 0)}
+          subtitle="raw xUDT units"
           icon={TrendingUp}
           gradient="from-blue-500 to-cyan-600"
           index={2}
         />
         <StatsCard
           title="Network"
-          value="Testnet"
-          subtitle="Nervos CKB"
+          value={network}
+          subtitle="local ledger mode"
           icon={Zap}
           gradient="from-amber-500 to-orange-600"
           index={3}

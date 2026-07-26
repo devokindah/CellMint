@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { connectWallet, getLocalWalletAddress } from '@/lib/ckb/udtService';
 import { NetworkType } from '@/types';
 
 interface WalletStore {
@@ -11,8 +12,6 @@ interface WalletStore {
   setNetwork: (network: NetworkType) => void;
 }
 
-const MOCK_ADDRESS = 'ckb1qzda0cr08m85hc8jlnfp3sdrpjqr3sdmfkq8nrfj5yxe5kh9lkg9qgqkwk3';
-
 export const useWalletStore = create<WalletStore>()(
   persist(
     (set) => ({
@@ -20,16 +19,20 @@ export const useWalletStore = create<WalletStore>()(
       address: null,
       network: 'Testnet',
       connect: (address?: string) =>
-        set({
+        set((state) => ({
           connected: true,
-          address: address || MOCK_ADDRESS,
-        }),
+          address: address || connectWallet(state.network),
+        })),
       disconnect: () =>
         set({
           connected: false,
           address: null,
         }),
-      setNetwork: (network: NetworkType) => set({ network }),
+      setNetwork: (network: NetworkType) =>
+        set((state) => ({
+          network,
+          address: state.connected ? getLocalWalletAddress(network, 'local-wallet') : state.address,
+        })),
     }),
     {
       name: 'cellmint-wallet',

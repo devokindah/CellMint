@@ -14,7 +14,7 @@ const links = {
   Resources: [
     { label: 'What is UDT?', href: '/dashboard/docs#udt' },
     { label: 'CKB Network', href: 'https://nervos.org', external: true },
-    { label: 'CKB Explorer', href: 'https://explorer.nervos.org', external: true },
+    { label: 'Local Ledger Docs', href: '/dashboard/docs' },
     { label: 'xUDT Standard', href: 'https://github.com/nervosnetwork/rfcs', external: true },
   ],
   Company: [

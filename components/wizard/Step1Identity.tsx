@@ -11,7 +11,6 @@ export default function Step1Identity() {
     register,
     formState: { errors },
     setValue,
-    watch,
   } = useFormContext<TokenFormData>();
   
   const [dragOver, setDragOver] = useState(false);

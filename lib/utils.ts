@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { fromRawUnitString } from '@/lib/ckb/udtService';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -11,10 +12,18 @@ export function formatAddress(address: string, chars = 6): string {
 }
 
 export function formatSupply(supply: string, decimals: number): string {
-  const num = BigInt(supply);
-  const divisor = BigInt(10 ** decimals);
-  const whole = num / divisor;
-  return Number(whole).toLocaleString();
+  const normalized = fromRawUnitString(supply, decimals);
+  const [whole, fraction] = normalized.split('.');
+  const wholeWithSeparators = BigInt(whole).toLocaleString();
+  return fraction ? `${wholeWithSeparators}.${fraction}` : wholeWithSeparators;
+}
+
+export function formatRawAmount(supply: string): string {
+  return BigInt(supply).toLocaleString();
+}
+
+export function formatShannonsAsCkb(shannons: string): string {
+  return fromRawUnitString(shannons, 8);
 }
 
 export function formatDate(dateStr: string): string {

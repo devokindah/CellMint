@@ -7,13 +7,13 @@ const sections = [
     icon: Coins,
     title: 'What is a UDT?',
     content:
-      'UDT (User Defined Token) is a fungible token standard on the Nervos CKB blockchain. Similar to ERC-20 on Ethereum, UDTs allow anyone to create custom tokens with configurable name, symbol, supply, and decimals. CellMint supports both Simple UDT (sUDT) and extended UDT (xUDT) formats.',
+      'UDT (User Defined Token) is a fungible token standard on Nervos CKB. CellMint models xUDT behavior locally: deterministic script args, owner-controlled issuance, holder balances, and transaction receipts shaped like CKB operations.',
   },
   {
     icon: Zap,
     title: 'How does deployment work?',
     content:
-      'When you deploy a token through CellMint, a CKB transaction is constructed that creates a type script cell with your token parameters. The transaction is signed via your connected wallet and broadcast to the CKB network. Once confirmed on-chain, your token is live and can be transferred, minted (if configured), and tracked.',
+      'When you deploy a token through CellMint, the app derives issuer lock data, xUDT args, type hash, a fee receipt, and an issuance balance inside a local ledger. The result behaves like a CKB deployment flow without connecting to a live RPC or explorer.',
   },
   {
     icon: Shield,
@@ -25,7 +25,7 @@ const sections = [
     icon: Users,
     title: 'Supported Wallets',
     content:
-      'CellMint supports JoyID, Neuron, CKBull, and Portal Wallet for connecting to the CKB network. These wallets handle transaction signing and provide a secure interface for managing your tokens. Wallet support will be expanded as the CKB ecosystem grows.',
+      'This build uses a local wallet adapter. Switching networks changes the expected CKB address prefix and fee profile, and connecting a wallet gives you a deterministic address that can own, mint, transfer, and burn local xUDT balances.',
   },
 ];
 
@@ -38,7 +38,7 @@ export default function DocsPage() {
           <h2 className="text-2xl font-bold text-white">Documentation</h2>
         </div>
         <p className="text-sm text-white/50">
-          Learn about CKB tokens, UDT standards, and how CellMint works.
+          Learn about the local xUDT simulator, CKB-style receipts, and how CellMint models Nervos behavior without real chain access.
         </p>
       </div>
 
@@ -65,8 +65,8 @@ export default function DocsPage() {
           {[
             { label: 'Nervos CKB Documentation', url: 'https://docs.nervos.org' },
             { label: 'UDT Standard (RFC)', url: 'https://github.com/nervosnetwork/rfcs' },
-            { label: 'CKB Explorer', url: 'https://testnet.explorer.nervos.org' },
-            { label: 'Lumos SDK', url: 'https://github.com/ckb-dev/lumos' },
+            { label: 'xUDT RFC', url: 'https://github.com/nervosnetwork/rfcs' },
+            { label: 'CCC SDK', url: 'https://github.com/ckb-devrel/ccc' },
           ].map((link) => (
             <a
               key={link.label}

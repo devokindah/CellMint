@@ -11,11 +11,11 @@ const faqs = [
   },
   {
     q: 'Do I need a wallet to use CellMint?',
-    a: 'Yes, you need a CKB-compatible wallet to sign transactions and pay for on-chain storage. We support JoyID, Neuron, CKBull, and Portal Wallet. The MVP includes a mock wallet connection for testing.',
+    a: 'This build uses a local wallet adapter instead of a live CKB wallet. Connecting gives you a deterministic CKB-style address for the selected network so you can test deploy, mint, transfer, and burn behavior without touching a real chain.',
   },
   {
     q: 'How much does it cost to deploy a token?',
-    a: 'Deploying a UDT token on CKB requires locking CKB tokens as storage rent (called cell capacity). The cost depends on the amount of data stored on-chain. Typical deployments cost between 200-500 CKB.',
+    a: 'CellMint records a local fee receipt and issuance cell capacity to mimic CKB economics. The numbers are deterministic and network-specific, but they are not charged against a live wallet in this local-only build.',
   },
   {
     q: 'Is CellMint open source?',

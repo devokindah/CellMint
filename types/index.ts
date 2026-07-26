@@ -1,6 +1,8 @@
 export type NetworkType = 'Mainnet' | 'Testnet' | 'Devnet';
 
 export type TokenStatus = 'active' | 'pending' | 'failed';
+export type TokenStandard = 'xUDT';
+export type TransactionType = 'deploy' | 'mint' | 'transfer' | 'burn';
 
 export interface Token {
   id: string;
@@ -19,9 +21,18 @@ export interface Token {
   ownerAddress: string;
   creatorAddress: string;
   createdAt: string;
+  network: NetworkType;
+  standard: TokenStandard;
   status: TokenStatus;
   txHash?: string;
   udtArgs?: string;
+  issuerLockArgs?: string;
+  issuerLockHash?: string;
+  typeHash?: string;
+  issuanceCellCapacity?: string;
+  txFee?: string;
+  totalMinted?: string;
+  totalBurned?: string;
 }
 
 export interface TokenFormData {
@@ -41,20 +52,21 @@ export interface TokenFormData {
 export interface Transaction {
   id: string;
   tokenId: string;
-  type: 'mint' | 'transfer' | 'burn';
+  type: TransactionType;
   from: string;
   to: string;
   amount: string;
   txHash: string;
   timestamp: string;
   status: 'confirmed' | 'pending' | 'failed';
+  network: NetworkType;
+  feeShannons: string;
+  summary: string;
 }
 
-export interface MintRecord {
-  id: string;
+export interface TokenBalance {
   tokenId: string;
+  address: string;
   amount: string;
-  recipientAddress: string;
-  txHash: string;
-  timestamp: string;
+  updatedAt: string;
 }

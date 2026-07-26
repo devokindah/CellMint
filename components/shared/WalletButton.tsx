@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Wallet, ChevronDown, LogOut, Copy, Check, ExternalLink } from 'lucide-react';
+import { Wallet, ChevronDown, LogOut, Copy, Check } from 'lucide-react';
 import { useWalletStore } from '@/lib/store/walletStore';
+import { createLocalAddressReceipt } from '@/lib/ckb/udtService';
 import { formatAddress } from '@/lib/utils';
 
 export default function WalletButton() {
@@ -48,7 +49,7 @@ export default function WalletButton() {
         ) : (
           <>
             <Wallet size={16} />
-            Connect Wallet
+            Connect Local Wallet
           </>
         )}
       </motion.button>
@@ -82,7 +83,7 @@ export default function WalletButton() {
                 <p className="text-xs text-white/70 font-mono truncate">{address}</p>
                 <span className="inline-flex items-center gap-1 mt-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-400">
                   <div className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  {network}
+                  {network} local ledger
                 </span>
               </div>
               <button
@@ -92,13 +93,11 @@ export default function WalletButton() {
                 {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
                 {copied ? 'Copied!' : 'Copy Address'}
               </button>
-              <button
-                onClick={() => window.open(`https://testnet.explorer.nervos.org/address/${address}`, '_blank')}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white transition-colors"
-              >
-                <ExternalLink size={14} />
-                View on Explorer
-              </button>
+              {address && (
+                <div className="mx-3 my-1 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/50">
+                  <p>Lock Args: {createLocalAddressReceipt(address, network).lockArgs}</p>
+                </div>
+              )}
               <button
                 onClick={() => { disconnect(); setShowDropdown(false); }}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 transition-colors"

@@ -2,10 +2,10 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { CheckCircle2, ExternalLink, Copy, Check, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Copy, Check, ArrowRight, Activity } from 'lucide-react';
 import { Token } from '@/types';
 import { useState } from 'react';
-import { generateGradientFromSymbol } from '@/lib/utils';
+import { formatRawAmount, formatShannonsAsCkb, formatSupply, generateGradientFromSymbol } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 
 interface SuccessScreenProps {
@@ -58,7 +58,7 @@ export default function SuccessScreen({ token, onCreateAnother }: SuccessScreenP
         transition={{ delay: 0.3 }}
       >
         <h2 className="text-2xl font-bold text-white mb-1">Token Deployed!</h2>
-        <p className="text-white/50 text-sm">Your token has been successfully deployed to CKB Testnet</p>
+        <p className="text-white/50 text-sm">Your xUDT is live in the local {token.network} ledger</p>
       </motion.div>
 
       {/* Token card */}
@@ -83,8 +83,10 @@ export default function SuccessScreen({ token, onCreateAnother }: SuccessScreenP
         </div>
 
         <div className="space-y-3 text-sm">
-          <InfoRow label="Supply" value={Number(token.totalSupply).toLocaleString()} />
+          <InfoRow label="Supply" value={formatSupply(token.totalSupply, token.decimals)} />
+          <InfoRow label="Raw Supply" value={formatRawAmount(token.totalSupply)} />
           <InfoRow label="Decimals" value={String(token.decimals)} />
+          <InfoRow label="Fee" value={`${formatShannonsAsCkb(token.txFee || '0')} CKB`} />
           <div>
             <p className="text-xs text-white/30 mb-1">Tx Hash</p>
             <div className="flex items-center gap-2">
@@ -122,25 +124,20 @@ export default function SuccessScreen({ token, onCreateAnother }: SuccessScreenP
           View Token
           <ArrowRight size={15} />
         </Link>
+        <Link
+          href={`/dashboard/tokens/${token.id}?tab=activity`}
+          className="flex items-center justify-center gap-2 flex-1 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white/70 hover:bg-white/10 hover:text-white transition-colors"
+        >
+          Activity
+          <Activity size={15} />
+        </Link>
         <button
           onClick={onCreateAnother}
-          className="flex items-center justify-center gap-2 flex-1 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white/70 hover:bg-white/10 hover:text-white transition-colors"
+          className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white/70 hover:bg-white/10 hover:text-white transition-colors sm:w-auto"
         >
           Create Another
         </button>
       </motion.div>
-
-      {token.txHash && (
-        <a
-          href={`https://testnet.explorer.nervos.org/transaction/${token.txHash}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1.5 text-xs text-white/30 hover:text-white/60 transition-colors"
-        >
-          <ExternalLink size={12} />
-          View on CKB Explorer
-        </a>
-      )}
     </div>
   );
 }

@@ -3,8 +3,10 @@
 import { useFormContext } from 'react-hook-form';
 import { Globe, ExternalLink, MessageCircle, Send, CheckCircle2 } from 'lucide-react';
 import { TokenFormData } from '@/types';
-import { formatAddress, generateGradientFromSymbol } from '@/lib/utils';
+import { formatAddress, formatRawAmount, generateGradientFromSymbol } from '@/lib/utils';
 import { cn } from '@/lib/utils';
+import { toRawUnitString } from '@/lib/ckb/udtService';
+import { useWalletStore } from '@/lib/store/walletStore';
 
 interface Step3ReviewProps {
   onDeploy: () => void;
@@ -13,8 +15,10 @@ interface Step3ReviewProps {
 
 export default function Step3Review({ onDeploy, isDeploying }: Step3ReviewProps) {
   const { getValues } = useFormContext<TokenFormData>();
+  const { network } = useWalletStore();
   const values = getValues();
   const gradient = generateGradientFromSymbol(values.symbol || 'A');
+  const rawSupply = values.totalSupply ? toRawUnitString(values.totalSupply, values.decimals ?? 0) : '0';
 
   const socialLinks = [
     { icon: Globe, value: values.website, label: 'Website' },
@@ -51,8 +55,10 @@ export default function Step3Review({ onDeploy, isDeploying }: Step3ReviewProps)
         )}
 
         <div className="grid grid-cols-2 gap-4 mb-4">
-          <ReviewField label="Total Supply" value={Number(values.totalSupply || 0).toLocaleString()} />
+          <ReviewField label="Initial Supply" value={values.totalSupply || '—'} />
           <ReviewField label="Decimals" value={String(values.decimals ?? '—')} />
+          <ReviewField label="Raw xUDT Amount" value={formatRawAmount(rawSupply)} mono />
+          <ReviewField label="Network" value={network} />
           <div className="col-span-2">
             <ReviewField
               label="Owner Address"
@@ -80,10 +86,10 @@ export default function Step3Review({ onDeploy, isDeploying }: Step3ReviewProps)
       {/* Deploy checklist */}
       <div className="space-y-2">
         {[
-          'Token will be deployed on CKB Testnet',
-          'Owner address will receive all minted tokens',
-          'Token data will be stored on-chain permanently',
-          'Deployment requires a small CKB transaction fee',
+          `Token will be deployed into the ${network} local ledger`,
+          'xUDT args will be derived deterministically from the issuer lock hash',
+          'Owner address will receive the full initial issuance cell balance',
+          'Every operation records a local transaction hash and fee receipt',
         ].map((item) => (
           <div key={item} className="flex items-center gap-3 text-sm text-white/60">
             <CheckCircle2 size={15} className="text-emerald-400 flex-shrink-0" />

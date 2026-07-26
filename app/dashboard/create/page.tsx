@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { tokenFormSchema } from '@/lib/validators/tokenSchema';
@@ -22,9 +22,11 @@ export default function CreateTokenPage() {
   const [wizardState, setWizardState] = useState<WizardState>('form');
   const [deployStep, setDeployStep] = useState(0);
   const [deployedToken, setDeployedToken] = useState<Token | null>(null);
+  const [deploymentError, setDeploymentError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
 
-  const { addToken } = useTokenStore();
-  const { address } = useWalletStore();
+  const { deployToken } = useTokenStore();
+  const { address, network } = useWalletStore();
 
   const methods = useForm<TokenFormData>({
     resolver: zodResolver(tokenFormSchema),
@@ -43,9 +45,18 @@ export default function CreateTokenPage() {
     },
   });
 
+  useEffect(() => {
+    const current = methods.getValues('ownerAddress');
+
+    if (!current && address) {
+      methods.setValue('ownerAddress', address, { shouldValidate: true });
+    }
+  }, [address, methods]);
+
   const handleDeploy = async () => {
     setWizardState('deploying');
     setDeployStep(0);
+    setDeploymentError(null);
 
     for (let i = 0; i < 5; i++) {
       await new Promise((r) => setTimeout(r, 1200));
@@ -53,10 +64,19 @@ export default function CreateTokenPage() {
     }
 
     const formData = methods.getValues();
-    const creatorAddress = address || 'ckb1qzda0cr08m85hc8jlnfp3sdrpjqr3sdmfkq8nrfj5yxe5kh9lkg9qgqkwk3';
-    const token = addToken(formData, creatorAddress);
-    setDeployedToken(token);
-    setWizardState('success');
+    const creatorAddress = address || formData.ownerAddress;
+
+    startTransition(() => {
+      try {
+        const token = deployToken(formData, creatorAddress, network);
+        setDeployedToken(token);
+        setWizardState('success');
+      } catch (error) {
+        setDeploymentError(error instanceof Error ? error.message : 'Deployment failed');
+        setWizardState('form');
+        setStep(3);
+      }
+    });
   };
 
   const handleCreateAnother = () => {
@@ -93,6 +113,11 @@ export default function CreateTokenPage() {
 
       <div className="rounded-2xl border border-white/10 bg-white/5 p-8">
         <FormProvider {...methods}>
+          {deploymentError && (
+            <div className="mb-6 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              {deploymentError}
+            </div>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -108,7 +133,7 @@ export default function CreateTokenPage() {
             {step === 3 && (
               <Step3Review
                 onDeploy={handleDeploy}
-                isDeploying={false}
+                isDeploying={isPending}
               />
             )}
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidCkbAddress } from '@/lib/ckb/udtService';
 
 export const step1Schema = z.object({
   name: z.string().min(1, 'Token name is required').max(50, 'Max 50 characters'),
@@ -19,14 +20,14 @@ export const step2Schema = z.object({
   totalSupply: z
     .string()
     .min(1, 'Total supply is required')
-    .refine((val) => !isNaN(Number(val)) && Number(val) > 0, 'Must be a positive number'),
+    .refine((val) => /^\d+(\.\d+)?$/.test(val) && Number(val) > 0, 'Must be a positive number'),
   decimals: z.number().min(0, 'Min 0').max(18, 'Max 18'),
   ownerAddress: z
     .string()
     .min(1, 'Owner address is required')
     .refine(
-      (val) => val.startsWith('ckb') || val.startsWith('ckt'),
-      'Must be a valid CKB address (starts with ckb or ckt)'
+      (val) => isValidCkbAddress(val),
+      'Must be a valid CKB-style address'
     ),
 });
 

@@ -13,12 +13,10 @@ export default function Step2Economics() {
     register,
     control,
     setValue,
-    watch,
     formState: { errors },
   } = useFormContext<TokenFormData>();
   
   const { address } = useWalletStore();
-  const decimals = watch('decimals');
 
   const fieldClass = (hasError: boolean) =>
     cn(
@@ -38,16 +36,18 @@ export default function Step2Economics() {
       {/* Total Supply */}
       <div>
         <label className="block text-sm font-medium text-white/70 mb-2">
-          Total Supply <span className="text-red-400">*</span>
+          Initial Supply <span className="text-red-400">*</span>
         </label>
         <input
           {...register('totalSupply')}
           type="text"
-          placeholder="e.g. 1000000000"
+          placeholder="e.g. 1000000"
           className={fieldClass(!!errors.totalSupply)}
         />
         {errors.totalSupply && <p className="mt-1.5 text-xs text-red-400">{errors.totalSupply.message}</p>}
-        <p className="mt-1.5 text-xs text-white/30">The total number of tokens to be minted at creation.</p>
+        <p className="mt-1.5 text-xs text-white/30">
+          Enter display units. CellMint converts this to raw xUDT units using the selected decimals.
+        </p>
       </div>
 
       {/* Decimals */}
@@ -125,7 +125,7 @@ export default function Step2Economics() {
           <p className="mt-1.5 text-xs text-red-400">{errors.ownerAddress.message}</p>
         )}
         <p className="mt-1.5 text-xs text-white/30">
-          This address will control minting and token management. Defaults to your connected wallet.
+          This address becomes the xUDT owner and receives the initial issuance in the local ledger.
         </p>
       </div>
 
@@ -133,8 +133,8 @@ export default function Step2Economics() {
       <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4 flex gap-3">
         <Info size={16} className="text-blue-400 flex-shrink-0 mt-0.5" />
         <div className="text-sm text-blue-300/70">
-          <strong className="text-blue-300">Note:</strong> Token supply and decimals are immutable after deployment. 
-          The owner address can always be transferred later.
+          <strong className="text-blue-300">Note:</strong> This build simulates xUDT behavior locally. Decimals determine
+          the raw on-ledger amount stored for every deploy, mint, transfer, and burn.
         </div>
       </div>
     </div>

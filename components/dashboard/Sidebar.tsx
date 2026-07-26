@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -12,7 +12,7 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
+  Database,
 } from 'lucide-react';
 import Logo from '@/components/shared/Logo';
 import { cn } from '@/lib/utils';
@@ -79,18 +79,16 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* Explorer Link */}
+      {/* Local ledger link */}
       {!collapsed && (
         <div className="px-3 pb-3">
-          <a
-            href="https://testnet.explorer.nervos.org"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/dashboard/docs"
             className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/30 hover:bg-white/5 hover:text-white/60 transition-colors"
           >
-            <ExternalLink size={16} />
-            CKB Explorer
-          </a>
+            <Database size={16} />
+            Local Ledger
+          </Link>
         </div>
       )}
 
